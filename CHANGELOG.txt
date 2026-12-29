@@ -1,0 +1,12 @@
+2.5
+- Shift-click a quest while the chat input is open to link it in chat. Works for your own quests, available quests and the steps of a series.
+
+2.4
+- The title bar now shows how full your quest log is (35/40). It turns orange when three or fewer slots are left, and red when the log is full.
+
+2.3
+- In the English client, Wohin is now called Where To?
+- New command /whereto, with turnin, all and quiet.
+
+2.2
+- Available: the quests you can still pick up in your zone, with how and where to get them, including quests that start from loot.
