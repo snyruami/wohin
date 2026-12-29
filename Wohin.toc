@@ -1,0 +1,13 @@
+## Interface: 16001
+## Title: Where To?
+## Title-deDE: Wohin
+## Notes: Quests for your zone, where to go next, and where to turn in. No arrow, no step by step. /whereto
+## Notes-deDE: Quests aus deinem Gebiet, wohin als Nächstes und wo du abgeben kannst. Ohne Pfeil, ohne Schritt für Schritt. /wohin
+## Author: Shato Nyruami
+## Version: 2.5
+## X-License: MIT
+## Dependencies: Questie
+## SavedVariablesPerCharacter: WohinDB
+
+Rechnen.lua
+Fenster.lua
