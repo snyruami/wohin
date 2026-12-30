@@ -1,3 +1,24 @@
+2.8.1
+- Quests you only get inside the dungeon now stand out: dungeon gate behind the exclamation mark, purple text.
+
+2.8
+- New: dungeons for your level under "Where next?", with the number of quests waiting for you.
+- Click a dungeon to see its quests, who gives them and where. "Activate dungeon" at the top lets automatic accepting take its quests without asking first.
+
+2.7.2
+- Clicking a quest you are working on now also puts the yellow ring on the map, where most of its targets are.
+
+2.7.1
+- The question before accepting a quest now looks like the game's own quest window.
+
+2.7
+- New: accept and turn in quests automatically. Both are off until you turn them on behind the gear icon.
+- Only quests for your level in your zone are accepted right away. For quests in another zone, dungeons, raids, quests 3 or more levels above you and grey quests you are asked first.
+- If you can choose a reward, you choose it yourself. Hold Shift when you talk to someone and nothing happens automatically.
+
+2.6
+- The yellow circle that marks a place now also shows on Waybound Map.
+
 2.5
 - Shift-click a quest while the chat input is open to link it in chat. Works for your own quests, available quests and the steps of a series.
 

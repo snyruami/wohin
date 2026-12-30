@@ -1,0 +1,37 @@
+# Builds the addon and uploads it to CurseForge whenever a version tag is pushed.
+# Needs the repository secret CF_API_TOKEN (a CurseForge API token).
+name: Release
+
+on:
+  push:
+    tags: ["[0-9]*"]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check version and secret
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: |
+          version=$(sed -n 's/^## Version: *//p' Wohin.toc | tr -d '\r')
+          first=$(head -n 1 CHANGELOG.txt | tr -d '\r')
+          if [ "$version" != "$GITHUB_REF_NAME" ] || [ "$first" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match Wohin.toc ($version) or CHANGELOG.txt ($first)"
+            exit 1
+          fi
+          if [ -z "$CF_API_TOKEN" ]; then
+            echo "::error::The repository secret CF_API_TOKEN is missing"
+            exit 1
+          fi
+
+      - uses: BigWigsMods/packager@v2
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}

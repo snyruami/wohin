@@ -34,12 +34,26 @@ ns.L = {
   meiste = "Most of them %s, %s", lager = "Most %s", fern = "other continent", vorher = "take along first: %s (%d)", imLog = "%d already in your log",
   rechnet = "Counting ...", nichts = "No quest here for you right now.", keinGebiet = "No suitable zone found.",
   keinLevelgebiet = "You are not in a questing zone.",
+  -- Dungeons
+  gebiete = "Zones (%d)", dungeons = "Dungeons for your level (%d)", eingang = "Entrance: %s", dungeonOffen = "Quests for this dungeon (%d)", imDungeon = "inside the dungeon", erstDrin = "No need to look for it: you only get this quest inside the dungeon.",
+  aktivieren = "Activate dungeon", aktiviert = "Dungeon activated", aktivTip = "Quests for this dungeon are then accepted automatically, without asking you first.",
+  aktivAus = "Click: switch it off again", aktivAuto = "Only works with \"Accept quests automatically\", behind the gear icon.", aktivKurz = "activated",
+  keineDungeonQuest = "No quest to pick up for this dungeon right now.", rechtsAusDungeon = "Right-click: stop suggesting this dungeon",
   -- Abgeben
   logStand = "Quest log %d, %d ready to turn in", logStandVon = "Quest log %d of %d, %d ready to turn in",
   nichtsAb = "No quest is ready to turn in.", ohneOrt = "Location unknown (%d)", duHier = "you are here",
   -- Einstellungen
   spielAus = "Hide the game's own quest list", meldungen = "Notice when a zone is almost done", an = "on", aus = "off",
   griff = "Drag: size of the window", einklappen = "Fold or unfold the list",
+  -- Automatisch annehmen und abgeben
+  autoAn = "Accept quests automatically", autoAb = "Turn in quests automatically",
+  autoAnTip = "Only quests for your level in your zone. For all others you are asked first. Hold Shift when you talk to someone: nothing happens automatically.",
+  autoAbTip = "If you can choose a reward, you choose it yourself. Hold Shift when you talk to someone: nothing happens automatically.",
+  fRaid = "This is a raid quest: %s.", fDungeon = "This is a dungeon quest: %s.", fRaidOhne = "This is a raid quest.", fDungeonOhne = "This is a dungeon quest.",
+  fSchlacht = "This is a battleground quest.", fGebiet = "This quest takes you to another zone: %s.", fOrt = "It is not known where this quest takes you.",
+  fHoch = "It is level %d, %d levels above you.", fGrau = "It is level %d and already grey for you.",
+  fFolgen = "It is an escort or has consequences. Better read it first.", fTrotzdem = "Accept anyway?", ja = "Yes", nein = "No",
+  logVoll = "Your quest log is full, nothing is accepted automatically.", abSperrt = "Not turned in automatically: afterwards you could no longer accept %s.",
   -- Meldung
   durch = "You are done here for now.", nochHier = "%s left here.", naechstes = "Next:", mehrMit = "More with /whereto",
   ausgeblendet = "%s will not be suggested any more. /whereto all brings it back.", alleWieder = "All zones are suggested again.",
@@ -70,10 +84,22 @@ if GetLocale() == "deDE" then
     meiste = "Die meisten %s, %s", lager = "Die meisten %s", fern = "anderer Kontinent", vorher = "vorher mitnehmen: %s (%d)", imLog = "%d schon im Log",
     rechnet = "Rechnet ...", nichts = "Hier gibt es gerade keine Quest für dich.", keinGebiet = "Kein passendes Gebiet gefunden.",
     keinLevelgebiet = "Du bist gerade in keinem Levelgebiet.",
+    gebiete = "Gebiete (%d)", dungeons = "Dungeons für deine Stufe (%d)", eingang = "Eingang: %s", dungeonOffen = "Verfügbar für diesen Dungeon (%d)", imDungeon = "im Dungeon", erstDrin = "Brauchst du nicht zu suchen: Diese Quest bekommst du erst im Dungeon.",
+    aktivieren = "Dungeon aktivieren", aktiviert = "Dungeon ist aktiviert", aktivTip = "Quests für diesen Dungeon werden dann ohne Rückfrage automatisch angenommen.",
+    aktivAus = "Klick: wieder ausschalten", aktivAuto = "Wirkt nur mit „Quests automatisch annehmen“ unter dem Zahnrad.", aktivKurz = "aktiviert",
+    keineDungeonQuest = "Für diesen Dungeon gibt es gerade nichts anzunehmen.", rechtsAusDungeon = "Rechtsklick: Dungeon nicht mehr vorschlagen",
     logStand = "Questlog %d, davon %d zum Abgeben", logStandVon = "Questlog %d von %d, davon %d zum Abgeben",
     nichtsAb = "Gerade ist keine Quest zum Abgeben fertig.", ohneOrt = "Ort unbekannt (%d)", duHier = "du bist hier",
     spielAus = "Questliste des Spiels ausblenden", meldungen = "Meldung, wenn ein Gebiet fast leer ist", an = "an", aus = "aus",
     griff = "Ziehen: Größe des Fensters", einklappen = "Liste ein- oder ausklappen",
+    autoAn = "Quests automatisch annehmen", autoAb = "Quests automatisch abgeben",
+    autoAnTip = "Nur Quests in deiner Stufe und deinem Gebiet. Bei allen anderen wirst du vorher gefragt. Mit Shift beim Ansprechen passiert nichts automatisch.",
+    autoAbTip = "Gibt es mehrere Belohnungen, wählst du selbst. Mit Shift beim Ansprechen passiert nichts automatisch.",
+    fRaid = "Das ist eine Raidquest: %s.", fDungeon = "Das ist eine Dungeonquest: %s.", fRaidOhne = "Das ist eine Raidquest.", fDungeonOhne = "Das ist eine Dungeonquest.",
+    fSchlacht = "Das ist eine Schlachtfeldquest.", fGebiet = "Diese Quest führt dich in ein anderes Gebiet: %s.", fOrt = "Es ist nicht bekannt, wohin dich diese Quest führt.",
+    fHoch = "Sie hat Stufe %d, das sind %d Stufen über dir.", fGrau = "Sie hat Stufe %d und ist für dich schon grau.",
+    fFolgen = "Sie ist eine Begleitquest oder hat Folgen. Lies sie lieber vorher.", fTrotzdem = "Trotzdem annehmen?", ja = "Ja", nein = "Nein",
+    logVoll = "Dein Questlog ist voll, es wird nichts automatisch angenommen.", abSperrt = "Nicht automatisch abgegeben: Danach könntest du %s nicht mehr annehmen.",
     durch = "Hier bist du vorerst durch.", nochHier = "Hier noch %s.", naechstes = "Als Nächstes:", mehrMit = "Mehr mit /wohin",
     ausgeblendet = "%s wird nicht mehr vorgeschlagen. /wohin alle macht das rückgängig.", alleWieder = "Alle Gebiete werden wieder vorgeschlagen.",
     questieLaedt = "Questie lädt noch, gleich nochmal versuchen.", naehe = "%s in der Nähe",
@@ -94,7 +120,11 @@ local HAUPTSTADT = { [1519] = true, [1537] = true, [1657] = true, [1637] = true,
   [3487] = true, [3557] = true }
 local SCHLACHTFELD = { [2597] = true, [3277] = true, [3358] = true, [3820] = true }
 
-local QDB, ZDB, QP, KORR, SPERR, LINK
+local RAID = { [1977] = true, [2159] = true, [2677] = true, [2717] = true, [3428] = true, [3429] = true, [3456] = true }
+
+local TIEFENBAHN = 2257  -- gilt bei Questie als Dungeon
+
+local QDB, ZDB, QP, KORR, SPERR, LINK, AUTO, AKTIV
 
 function ns.bereit()
   if not (Questie and Questie.started and QuestieLoader) then return false end
@@ -109,6 +139,8 @@ function ns.bereit()
   end
   QDB, ZDB, QP, KORR, SPERR = q, z, p, modul("QuestieCorrections"), modul("QuestieQuestBlacklist")
   LINK = modul("QuestieLink")
+  AUTO = modul("AutoQuesting")
+  AKTIV = modul("ActiveQuests")
   return true
 end
 
@@ -127,6 +159,11 @@ function ns.link(id)
   return GetQuestLink and GetQuestLink(id) or nil
 end
 
+local function wahr(f, id)
+  if not f then return false end
+  local ok, v = pcall(f, id)
+  return ok and v or false
+end
 local function istDungeon(z)
   local ok, v = pcall(ZDB.IsDungeonZone, z)
   return ok and v or false
@@ -377,6 +414,63 @@ local function beute(id, ort)
   return best
 end
 
+-- Eingang eines Dungeons: Gebiet, x, y
+local function eingang(z)
+  local ok, tor = pcall(ZDB.GetDungeonLocation, ZDB, z)
+  tor = ok and type(tor) == "table" and tor[1]
+  if type(tor) == "table" and tor[1] then return tor[1], tor[2], tor[3] end
+end
+
+function ns.eingang(z)
+  local tor, x, y = eingang(z)
+  if tor then return ns.karteVon(tor), x, y end
+end
+
+-- Dungeon für eine Gruppe, also weder Raid noch Schlachtfeld
+function ns.dungeon(z)
+  return type(z) == "number" and istDungeon(z) and not RAID[z] and not SCHLACHTFELD[z] and z ~= TIEFENBAHN
+end
+
+-- In welchen Dungeon eine Quest führt
+function ns.dungeonVon(id)
+  local _, _, d = arbeitsort(id)
+  return ns.dungeon(d) and d or nil
+end
+
+-- Questgeber, der selbst im Dungeon steht, wie bei geber(); auf der Karte zeigt er auf den Eingang
+local function geberDrin(id, dungeon)
+  local von = quest(id, "startedBy")
+  for k, art in ipairs({ "NPC", "Object" }) do
+    for _, nid in ipairs(type(von) == "table" and type(von[k]) == "table" and von[k] or {}) do
+      local sp = lies(art, nid, "spawns")
+      for z in pairs(type(sp) == "table" and sp or {}) do
+        if oben(z) == dungeon then
+          local tor, x, y = eingang(dungeon)
+          return { gebiet = dungeon, zone = tor, x = x, y = y, name = lies(art, nid, "name"), npc = art == "NPC", drin = true }
+        end
+      end
+    end
+  end
+  -- Ein Beutestück, das viele fallen lassen: niemand Bestimmtes, aber es gehört zu diesem Dungeon
+  local ding = type(von) == "table" and type(von[3]) == "table" and von[3][1]
+  if ding then
+    local tor, x, y = eingang(dungeon)
+    local npcs, objekte = {}, {}
+    ausGegenstand(ding, npcs, objekte)
+    for art, ids in pairs({ NPC = npcs, Object = objekte }) do
+      for _, nid in ipairs(ids) do
+        local sp = lies(art, nid, "spawns")
+        for z in pairs(type(sp) == "table" and sp or {}) do
+          if oben(z) == dungeon then
+            return { gebiet = dungeon, zone = tor, x = x, y = y, name = lies(art, nid, "name"), ding = lies("Item", ding, "name"), beute = true, drin = true }
+          end
+        end
+      end
+    end
+    return { gebiet = dungeon, zone = tor, x = x, y = y, ding = lies("Item", ding, "name"), beute = true }
+  end
+end
+
 ------------------------------------------------------------------------
 -- Zustand des Charakters
 ------------------------------------------------------------------------
@@ -485,7 +579,11 @@ local function rechne()
   local log = questlog()
   local versteckt = KORR and KORR.hiddenQuests or {}
   local krieg = SPERR and SPERR.AQWarEffortQuests or {}
-  local gebiete, klassenquests = {}, {}
+  local gebiete, klassenquests, dungeons = {}, {}, {}
+  local function D(z)
+    dungeons[z] = dungeons[z] or { id = z, dungeon = true, verfuegbar = {}, log = {}, folge = 0 }
+    return dungeons[z]
+  end
   wipe(serienCache)
   local function G(z)
     local g = gebiete[z]
@@ -533,16 +631,18 @@ local function rechne()
         local ort, bote, dungeon = arbeitsort(id)
         local klasse = istKlasse(id)
         local grauQ = quest(id, "questLevel") <= grau
-        local von = (ort or klasse) and (geber(id, ort) or beute(id, ort))
+        local fuer = ns.dungeonVon(id)
+        local von = (ort or klasse or fuer) and (geber(id, ort) or beute(id, ort) or fuer and geberDrin(id, fuer))
         -- Zu schwer oder erst durch Beute zu bekommen: steht unter "Verfügbar", zählt aber nicht für die Vorschläge
         local nurZeigen = von and (von.beute or quest(id, "questLevel") > stufe + HOCH)
         if von then
           local ok2, gruppe = pcall(QDB.IsGroupQuest, id)
           local q = { id = id, stufe = quest(id, "questLevel"), name = quest(id, "name") or "?", gruppe = ok2 and gruppe or false,
             geber = von.name, npc = von.npc, x = von.x, y = von.y, zone = von.zone, gebiet = von.gebiet, ort = ort or dungeon, klasse = klasse,
-            beute = von.beute, ding = von.ding, wo = von.eng and richtung(von.x, von.y) or nil }
+            beute = von.beute, ding = von.ding, drin = von.drin, wo = von.eng and richtung(von.x, von.y) or nil }
           if klasse then klassenquests[#klassenquests + 1] = q end
-          if grauQ or not ort then -- nur im Fach Klassenquests
+          if fuer and not grauQ and not wahr(QDB.IsRaidQuest, id) then table.insert(D(fuer).verfuegbar, q) end
+          if grauQ or not ort then -- nur im Fach Klassenquests und bei den Dungeons
           elseif nurZeigen then
             table.insert(G(von.gebiet).mehr, q)
             if von.gebiet ~= ort and not bote then table.insert(G(ort).anderswo, q) end
@@ -573,6 +673,11 @@ local function rechne()
       elseif ql > grau then table.insert(g.log, { id = id, name = q.titel or quest(id, "name") or "?", stufe = ql }) end
       start[#start + 1] = { id, ort }
     end
+    local fuer = ns.dungeonVon(id)
+    if fuer and not q.fertig then
+      local ql = q.stufe and q.stufe > 0 and q.stufe or quest(id, "questLevel") or stufe
+      if ql > grau then table.insert(D(fuer).log, { id = id, stufe = ql }) end
+    end
     atmen(uhr)
   end
 
@@ -590,6 +695,8 @@ local function rechne()
               gezaehlt[k] = true
               naechste[#naechste + 1] = k
               local ort = arbeitsort(k)
+              local fuer = ns.dungeonVon(k)
+              if fuer then D(fuer).folge = D(fuer).folge + 1 end
               if ort then
                 local g = G(ort)
                 g.folge = g.folge + 1
@@ -649,7 +756,31 @@ local function rechne()
     if a.wert ~= b.wert then return a.wert > b.wert end
     return a.id < b.id
   end)
-  return { stufe = stufe, hier = hier, liste = liste, gebiete = gebiete, klasse = klassenquests }
+  -- Dungeons in deinem Stufenbereich: mindestens eine Quest, die nicht zu schwer ist
+  local dliste = {}
+  for z, g in pairs(dungeons) do
+    table.sort(g.verfuegbar, nachStufe)
+    g.name, g.n = ns.gebietName(z), #g.verfuegbar + #g.log
+    local passend = false
+    for _, l in ipairs({ g.verfuegbar, g.log }) do
+      for _, q in ipairs(l) do
+        g.von, g.bis = math.min(g.von or q.stufe, q.stufe), math.max(g.bis or q.stufe, q.stufe)
+        if q.stufe <= stufe + HOCH then passend = true end
+      end
+    end
+    local tor, x, y = eingang(z)
+    if tor then
+      local k = ns.kontinent(oben(tor))
+      g.tor = { gebiet = oben(tor), karte = ns.karteVon(tor), x = x, y = y, wo = richtung(x, y) }
+      g.fern = k and kontinentHier and k ~= kontinentHier or false
+    end
+    if passend then dliste[#dliste + 1] = g end
+  end
+  table.sort(dliste, function(a, b)
+    if a.n ~= b.n then return a.n > b.n end
+    return a.id < b.id
+  end)
+  return { stufe = stufe, hier = hier, liste = liste, gebiete = gebiete, klasse = klassenquests, dungeons = dungeons, dungeonListe = dliste }
 end
 
 -- Startet die Rechnung; danach wird fertigFn(Ergebnis) gerufen. Läuft schon eine, beginnt sie neu.
@@ -819,6 +950,95 @@ function ns.imLog()
   return liste
 end
 
+-- Alle Stellen eines Ziels aus Questies Questlog: stellen[Karte] = { { x, y, bild = gezeichnetes Symbol } }
+local function stellenVon(ziel)
+  local stellen = {}
+  local function dazu(karte, x, y, bild)
+    if not (karte and x and y) or x < 0 or y < 0 then return end
+    stellen[karte] = stellen[karte] or {}
+    table.insert(stellen[karte], { x = x, y = y, bild = bild })
+  end
+  for _, s in pairs(type(ziel.spawnList) == "table" and ziel.spawnList or {}) do
+    for z, liste in pairs(type(s.Spawns) == "table" and s.Spawns or {}) do
+      for _, p in pairs(type(liste) == "table" and liste or {}) do
+        if p[1] == -1 then
+          -- im Dungeon: der Eingang, einmal reicht
+          local ok, tor = pcall(ZDB.GetDungeonLocation, ZDB, z)
+          tor = ok and type(tor) == "table" and tor[1]
+          if tor then dazu(ns.karteVon(tor[1]), tor[2], tor[3]) end
+          break
+        end
+        dazu(ns.karteVon(z), p[1], p[2])
+      end
+    end
+  end
+  for _, s in pairs(type(ziel.AlreadySpawned) == "table" and ziel.AlreadySpawned or {}) do
+    for _, f in pairs(type(s.mapRefs) == "table" and s.mapRefs or {}) do dazu(f.UiMapID, f.x, f.y, true) end
+  end
+  return stellen
+end
+
+local DICHT = 10         -- Umkreis (Prozent der Karte), in dem Stellen als ein Haufen gelten
+
+-- Mitten im dichtesten Haufen: dort, wenn möglich, das Symbol, das Questie wirklich zeichnet
+local function dichteste(stellen)
+  local mitte, wert
+  for i = 1, #stellen, math.max(1, math.floor(#stellen / 80)) do
+    local a, n, weit = stellen[i], 0, 0
+    for _, b in ipairs(stellen) do
+      local d = (a.x - b.x) ^ 2 + (a.y - b.y) ^ 2
+      if d <= DICHT ^ 2 then n, weit = n + 1, weit + d end
+    end
+    local w = n - weit / (n * DICHT ^ 2 + 1)
+    if not wert or w > wert then mitte, wert = a, w end
+  end
+  local best, nah
+  for _, b in ipairs(stellen) do
+    local d = (mitte.x - b.x) ^ 2 + (mitte.y - b.y) ^ 2
+    if b.bild and d <= DICHT ^ 2 and (not nah or d < nah) then best, nah = b, d end
+  end
+  return best or mitte
+end
+
+-- Wo die offenen Ziele einer laufenden Quest liegen: Karte und je Ziel eine Stelle { x, y, text }.
+-- nil, wenn Questie dazu nichts weiß. Liegen die Ziele auf mehreren Karten, zählt die eigene, sonst die mit den meisten Zielen.
+function ns.questZiele(id, wunsch)
+  local q = AKTIV and AKTIV.Get and AKTIV.Get(id)
+  q = type(q) == "table" and q.quest
+  if not q and QP and type(QP.currentQuestlog) == "table" then q = QP.currentQuestlog[id] end   -- ältere Questie-Versionen
+  if type(q) ~= "table" then return nil end
+  local offen = {}
+  for _, liste in ipairs({ q.Objectives or {}, q.SpecialObjectives or {} }) do
+    for _, ziel in pairs(liste) do
+      if type(ziel) == "table" and not ziel.Completed then
+        local stellen = stellenVon(ziel)
+        if next(stellen) then offen[#offen + 1] = { nr = ziel.Index or 99, text = ziel.Description, stellen = stellen } end
+      end
+    end
+    if #offen > 0 then break end      -- Nebenziele nur, wenn die echten keinen Ort haben
+  end
+  if #offen == 0 then return nil end
+  table.sort(offen, function(a, b) return a.nr < b.nr end)
+  local zahl, karte = {}, nil
+  for _, o in ipairs(offen) do for k in pairs(o.stellen) do zahl[k] = (zahl[k] or 0) + 1 end end
+  local hier = C_Map.GetBestMapForUnit("player")
+  for k, n in pairs(zahl) do
+    local w = n + (k == wunsch and 0.5 or 0) + (k == hier and 100 or 0)
+    if not karte or w > karte.w or (w == karte.w and k < karte.id) then karte = { id = k, w = w } end
+  end
+  local punkte = {}
+  for _, o in ipairs(offen) do
+    if o.stellen[karte.id] then
+      local p = dichteste(o.stellen[karte.id])
+      local schon
+      for _, v in ipairs(punkte) do if (v.x - p.x) ^ 2 + (v.y - p.y) ^ 2 <= NAH ^ 2 then schon = v end end
+      if not schon then punkte[#punkte + 1] = { x = p.x, y = p.y, text = o.text or q.name or "?" }
+      elseif o.text and not schon.text:find(o.text, 1, true) then schon.text = schon.text .. "\n" .. o.text end
+    end
+  end
+  return karte.id, punkte
+end
+
 -- Quests im Log und wie viele hineinpassen, gezählt wie im Questlog des Spiels
 function ns.logZahl()
   local _, n = C_QuestLog.GetNumQuestLogEntries()
@@ -885,6 +1105,84 @@ function ns.abgeben()
   return erg
 end
 
+------------------------------------------------------------------------
+-- Automatisch annehmen und abgeben: was darf ohne Rückfrage?
+------------------------------------------------------------------------
+-- Questies Ausnahmen: Leute und Quests, bei denen nichts von selbst gehen soll
+local function ausnahme(art, id)
+  local p = AUTO and AUTO.private
+  if not p then return false end
+  if art == "npc" then return p.disallowedNPCs and p.disallowedNPCs[id] or false end
+  local t = p.disallowedQuests and p.disallowedQuests[art]
+  return t and t[id] or false
+end
+function ns.npcAusnahme(id) return ausnahme("npc", id) end
+
+-- Wiederholbare Quests (Stoffspenden und Ähnliches) bleiben immer Handarbeit
+function ns.wiederholbar(id)
+  return wahr(QDB.IsRepeatable, id) or wahr(C_QuestLog.IsRepeatableQuest, id)
+end
+
+function ns.istFertig(id)
+  local ok, v = pcall(QDB.IsComplete, id)
+  return ok and v == 1
+end
+
+-- Gründe, vor dem Annehmen zu fragen; leere Liste = passt, nil = nicht zuständig
+function ns.bedenken(id)
+  if not ns.bereit() or not id or id == 0 or ns.wiederholbar(id) then return nil end
+  local t = {}
+  local bekannt = quest(id, "name")
+  local ort, dungeon, abgelegt
+  if bekannt then
+    ort, _, dungeon = arbeitsort(id)
+    abgelegt = quest(id, "zoneOrSort")
+  end
+  local raid = wahr(QDB.IsRaidQuest, id) or dungeon and RAID[dungeon]
+  local hier = ns.hier()
+  -- Für einen aktivierten Dungeon wird nicht mehr nach Ort und Stufe gefragt
+  local frei = not raid and ns.dungeon(dungeon) and ns.dungeonAn(dungeon)
+  if frei then -- passt
+  elseif raid then t[1] = dungeon and L.fRaid:format(ns.gebietName(dungeon)) or L.fRaidOhne
+  elseif dungeon or wahr(QDB.IsDungeonQuest, id) or wahr(QDB.IsHeroicQuest, id) then
+    t[1] = dungeon and L.fDungeon:format(ns.gebietName(dungeon)) or L.fDungeonOhne
+  elseif wahr(QDB.IsPvPQuest, id) or abgelegt and SCHLACHTFELD[abgelegt] then t[1] = L.fSchlacht
+  elseif not ort or ort ~= hier and ns.gebietName(ort) == "?" then t[1] = L.fOrt
+  elseif ort ~= hier then t[1] = L.fGebiet:format(ns.gebietName(ort)) end
+  local ich = UnitLevel("player")
+  local stufe = bekannt and quest(id, "questLevel") or nil
+  if not stufe and C_QuestLog.GetQuestDifficultyLevel then stufe = C_QuestLog.GetQuestDifficultyLevel(id) end
+  if stufe and stufe > 0 and not frei then
+    if stufe >= ich + HOCH then t[#t + 1] = L.fHoch:format(stufe, stufe - ich)
+    elseif stufe <= grauBis(ich) and not (bekannt and istKlasse(id)) then t[#t + 1] = L.fGrau:format(stufe) end
+  end
+  local tags = QDB.questTagIds
+  local ok, tag = pcall(QDB.GetQuestTagInfo, id)
+  if ausnahme("accept", id) or ok and tag and tags and tag == tags.ESCORT then t[#t + 1] = L.fFolgen end
+  return t
+end
+
+-- Darf man sie von selbst abgeben? Rückgabe: ja/nein, und die Quest, die man dadurch verlieren würde
+local verdraengt
+function ns.darfAbgeben(id)
+  if not ns.bereit() or not id or id == 0 or ns.wiederholbar(id) or ausnahme("turnIn", id) then return false end
+  if not verdraengt then
+    verdraengt = {}
+    for k in pairs(QDB.QuestPointers) do
+      local bis = quest(k, "availableUntilCompleted")
+      if type(bis) == "number" and bis > 0 and bis ~= k then
+        verdraengt[bis] = verdraengt[bis] or {}
+        table.insert(verdraengt[bis], k)
+      end
+    end
+  end
+  for _, k in ipairs(verdraengt[id] or {}) do
+    if not fertig(k) and not questlog()[k] and not ns.wiederholbar(k) and (quest(k, "requiredLevel") or 0) <= UnitLevel("player")
+      and wahr(QDB.IsDoable, k) then return false, quest(k, "name") or "?" end
+  end
+  return true
+end
+
 -- Der Auftrag einer Quest in einem Satz, für den Tooltip
 function ns.auftrag(id)
   local t = quest(id, "objectivesText")
@@ -909,8 +1207,8 @@ local function modul()
   return pins
 end
 
-local function neueMarke()
-  local f = CreateFrame("Frame", nil, UIParent)
+local function neueMarke(eltern)
+  local f = CreateFrame("Frame", nil, eltern or UIParent)
   f:SetSize(16, 16)
   f:EnableMouse(false)
   f:Hide()
@@ -958,6 +1256,113 @@ local function ebene()
   end
 end
 
+------------------------------------------------------------------------
+-- Waybound Map legt eine eigene Karte über die des Spiels und lässt unsere Marken dort weg (Feld "hidden").
+-- Darum bekommt sie eigene: sie hängen in ihrem Kartenfenster und folgen in jedem Bild Ausschnitt und Zoom.
+------------------------------------------------------------------------
+local wbMarken, wbZahl, wbEbene = {}, 0, nil
+
+-- Die Waybound-Karte, wenn sie da ist und gerade gezeigt wird
+local function waybound()
+  local X = WBMT_X
+  if type(X) ~= "table" or not (X.vp and X.frame and type(X.V) == "table") then return end
+  if not ((X.L and X.L.ToPx) or X.MapToPx) or not X.frame:IsShown() then return end
+  return X
+end
+
+-- Dunkler Rand mit goldener Linie: auf Wüste allein wäre der Kreis kaum zu sehen
+local function ring(f, radius)
+  if not f.CreateLine or f.radius == radius then return end
+  f.radius = radius
+  f.linien = f.linien or {}
+  local n, k = 40, 0
+  for lage, art in ipairs({ { 5, 0, 0, 0, 0.6 }, { 2.5, 1, 0.82, 0, 1 } }) do
+    for i = 1, n do
+      k = k + 1
+      local l = f.linien[k]
+      if not l then
+        l = f:CreateLine(nil, "ARTWORK", nil, lage)
+        l:SetColorTexture(art[2], art[3], art[4], art[5])
+        l:SetThickness(art[1])
+        f.linien[k] = l
+      end
+      local a, b = (i - 1) / n * 2 * math.pi, i / n * 2 * math.pi
+      l:SetStartPoint("CENTER", f, math.cos(a) * radius, math.sin(a) * radius)
+      l:SetEndPoint("CENTER", f, math.cos(b) * radius, math.sin(b) * radius)
+    end
+  end
+end
+
+local function wbSetzen()
+  local X = waybound()
+  local V = X and X.V
+  if not (V and V.s and V.cx and V.cy) then return end
+  local w, h = X.vp:GetWidth(), X.vp:GetHeight()
+  local stadt = X.STADT and X.STADT.state == "stadt" and X.STADT.Project
+  for i = 1, wbZahl do
+    local f = wbMarken[i]
+    if not f.px then
+      f.px, f.py = (X.L and X.L.ToPx or X.MapToPx)(f.karte, f.kx, f.ky)
+    end
+    local x, y
+    if f.px and stadt then
+      x, y = stadt(f.px, f.py)      -- Stadtansicht: eigenes Bild, außerhalb der Stadt nichts
+    elseif f.px then
+      x, y = (f.px - V.cx) * V.s + w / 2, (f.py - V.cy) * V.s + h / 2
+    end
+    if x and y then
+      if f.sx ~= x or f.sy ~= y then
+        f.sx, f.sy = x, y
+        f:ClearAllPoints()
+        f:SetPoint("CENTER", X.vp, "TOPLEFT", x, -y)
+      end
+      f:Show()
+    else
+      f:Hide()
+    end
+  end
+end
+
+local function wbWeg()
+  wbZahl = 0
+  for _, f in ipairs(wbMarken) do f:Hide() end
+  if wbEbene then wbEbene:Hide() end
+end
+
+local function wbZeigen(X, ziel)
+  if not wbEbene then
+    wbEbene = CreateFrame("Frame", nil, X.vp)
+    wbEbene:SetAllPoints(X.vp)
+    wbEbene:EnableMouse(false)
+    wbEbene:Hide()
+    -- Ändert Waybound sein Innenleben, bleibt nur der Kreis weg
+    wbEbene:SetScript("OnUpdate", function() if not pcall(wbSetzen) then wbWeg() end end)
+  end
+  -- über den Symbolen und der Stadtansicht, unter Menüs und Leisten der Karte
+  wbEbene:SetFrameLevel(X.vp:GetFrameLevel() + 82)
+  for _, p in ipairs(ziel.punkte) do
+    if p.x and p.y then
+      wbZahl = wbZahl + 1
+      local f = wbMarken[wbZahl] or neueMarke(wbEbene)
+      wbMarken[wbZahl] = f
+      f.karte, f.kx, f.ky, f.px, f.py, f.sx, f.sy = ziel.karte, p.x / 100, p.y / 100, nil, nil, nil, nil
+      f.kreis:SetSize(ziel.klein and 40 or 70, ziel.klein and 40 or 70)
+      ring(f, ziel.klein and 20 or 35)
+      f.text:SetPoint("TOP", f, "CENTER", 0, ziel.klein and -24 or -40)
+      f.text:SetText(p.text)
+      f.unter:SetText(p.unter or "")
+    end
+  end
+  wbSetzen()
+  wbEbene:Show()
+end
+
+-- Waybound folgt nur, wenn sich die Karte des Spiels ändert; steht sie schon auf dem Gebiet, hier nachhelfen
+local function wbGleiten(X, karte)
+  local offen = X.V.needOpen or (X.WIN and X.WIN.wantMap)
+  if X.GoMap and not offen and not X.V.anim then X.GoMap(karte) end
+end
+
 function ns.karteOffen() return WorldMapFrame and WorldMapFrame:IsShown() or false end
 
 -- Welche Zeile gerade auf der offenen Karte markiert ist
@@ -967,6 +1372,7 @@ function ns.markeWeg()
   for _, f in ipairs(marken) do
     if pins then pcall(pins.RemoveWorldMapIcon, pins, "Wohin", f) end
   end
+  wbWeg()
   zeigt = nil
   if waechter then waechter:Cancel() waechter = nil end
 end
@@ -1010,9 +1416,16 @@ function ns.zeigeKarte(ziel, danach)
     end
   end
   ebene()
+  local X = waybound()
+  if X and not pcall(wbZeigen, X, ziel) then wbWeg() end
   -- OpenMap entscheidet erst beim Öffnen, welche Karte es zeigt
   C_Timer.After(0.05, function()
     if not ns.karteOffen() or InCombatLockdown() or zeigt ~= ziel.key then return end
+    X = waybound()
+    if X then
+      if wbZahl == 0 and not pcall(wbZeigen, X, ziel) then wbWeg() end
+      pcall(wbGleiten, X, karte)
+    end
     pcall(gleiten, karte, n > 0 and sx / n or 0.5, n > 0 and sy / n or 0.5)
     ebene()
   end)
