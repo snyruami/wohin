@@ -4,8 +4,9 @@
 ## Notes: Quests for your zone, where to go next, and where to turn in. No arrow, no step by step. /whereto
 ## Notes-deDE: Quests aus deinem Gebiet, wohin als Nächstes und wo du abgeben kannst. Ohne Pfeil, ohne Schritt für Schritt. /wohin
 ## Author: Shato Nyruami
-## Version: 2.5
+## Version: 2.8.1
 ## X-License: MIT
+## X-Curse-Project-ID: 1913648
 ## Dependencies: Questie
 ## SavedVariablesPerCharacter: WohinDB
 

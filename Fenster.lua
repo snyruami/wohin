@@ -16,8 +16,12 @@ local BILD = {
   offen = "Interface\\GossipFrame\\IncompleteQuestIcon",
   fertig = "Interface\\GossipFrame\\ActiveQuestIcon",
   neu = "Interface\\GossipFrame\\AvailableQuestIcon",
+  schluessel = "Interface\\Icons\\INV_Misc_Key_03",
+  haken = "Interface\\RaidFrame\\ReadyCheck-Ready",
 }
 local PFEIL = "Interface\\ChatFrame\\ChatFrameExpandArrow"
+
+local LILA = "|cffd9a6ff"  -- was es erst im Dungeon gibt
 
 local db
 local win, titel, logZahl, scroll, inhalt, balken, griff, klappe
@@ -134,7 +138,8 @@ end
 -- Zeilen: jede Ansicht liefert eine Liste, gezeichnet wird an einer Stelle.
 -- { text, farbe, unter, zahl, bild, einzug, serie = Schlüssel zum Aufklappen, auf = offen?,
 --   klick, rechts, tip = Funktion, teil = Überschrift mit Strich, luft = Abstand davor, log = Nummer im Questlog,
---   quest = Nummer der Quest für den Link im Chat }
+--   tor = hinter dem Bild steht das Dungeontor der Weltkarte,
+--   quest = Nummer der Quest für den Link im Chat, knopf = Farbe: die Zeile sieht aus wie ein Knopf }
 ------------------------------------------------------------------------
 -- Shift-Klick bei offener Chat-Eingabe: Link zur Quest einfügen, wie überall im Spiel. Rückgabe: eingefügt?
 local function verlinken(id)
@@ -153,9 +158,19 @@ local function neueZeile()
   r.strich = r:CreateTexture(nil, "ARTWORK")
   r.strich:SetHeight(1)
   r.strich:SetColorTexture(1, 0.82, 0, 0.5)
+  r.rahmen = r:CreateTexture(nil, "BACKGROUND")
+  r.rahmen:SetPoint("TOPLEFT", 2, 0)
+  r.rahmen:SetPoint("BOTTOMRIGHT", -2, 0)
+  r.flaeche = r:CreateTexture(nil, "BORDER")
+  r.flaeche:SetPoint("TOPLEFT", 3, -1)
+  r.flaeche:SetPoint("BOTTOMRIGHT", -3, 1)
   r.hl = r:CreateTexture(nil, "HIGHLIGHT")
   r.hl:SetAllPoints()
   r.hl:SetColorTexture(1, 0.82, 0, 0.10)
+  r.tor = r:CreateTexture(nil, "ARTWORK", nil, -1)
+  r.tor:SetSize(24, 24)
+  if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("Dungeon") then r.tor:SetAtlas("Dungeon")
+  else r.tor:SetColorTexture(0.5, 0.2, 0.8, 0.9) r.tor:SetSize(16, 18) end
   r.bild = r:CreateTexture(nil, "ARTWORK")
   r.bild:SetSize(14, 14)
   r.text = r:CreateFontString(nil, "OVERLAY", "GameFontNormal")
@@ -210,6 +225,15 @@ local function zeichne(liste)
     r.d = d
     r:Show()
     local x = 4 + (d.einzug or 0) * 16
+    local rand = d.knopf and 5 or 0     -- Luft innen, oben und unten
+    x = x + rand
+    r.rahmen:SetShown(d.knopf ~= nil)
+    r.flaeche:SetShown(d.knopf ~= nil)
+    if d.knopf then
+      local k = d.knopf
+      r.rahmen:SetColorTexture(k[1], k[2], k[3], 0.9)
+      r.flaeche:SetColorTexture(k[1] * 0.3, k[2] * 0.3, k[3] * 0.3, 1)
+    end
     r.pfeil:SetShown(d.serie ~= nil)
     if d.pfeilplatz or d.serie then
       r.pfeil:ClearAllPoints()
@@ -219,21 +243,23 @@ local function zeichne(liste)
       x = x + 14
     end
     r.bild:SetShown(d.bild ~= nil)
+    r.tor:SetShown(d.tor or false)
     if d.bild then
       r.bild:SetTexture(d.bild)
       r.bild:ClearAllPoints()
-      r.bild:SetPoint("TOPLEFT", x, -3)
+      r.bild:SetPoint("TOPLEFT", x, -3 - rand)
+      r.tor:SetPoint("CENTER", r.bild)
       x = x + 18
     end
     r.zahl:SetText(d.zahl or "")
     r.text:SetFontObject(d.teil and "GameFontNormalSmall" or "GameFontNormal")
     local f = d.farbe or WEISS
     r.text:ClearAllPoints()
-    r.text:SetPoint("TOPLEFT", x, -4)
+    r.text:SetPoint("TOPLEFT", x, -4 - rand)
     r.text:SetWidth(d.teil and 0 or math.max(40, breit - x - 8 - (d.zahl and r.zahl:GetStringWidth() + 8 or 0)))
     r.text:SetText(d.text)
     r.text:SetTextColor(f[1], f[2], f[3])
-    local hoch = r.text:GetStringHeight() + 6
+    local hoch = r.text:GetStringHeight() + 6 + rand
     r.unter:SetText(d.unter or "")
     if d.unter then
       r.unter:ClearAllPoints()
@@ -243,6 +269,7 @@ local function zeichne(liste)
       r.unter:SetTextColor(c[1], c[2], c[3])
       hoch = hoch + r.unter:GetStringHeight() + 4
     end
+    hoch = hoch + rand
     r.strich:SetShown(d.teil or false)
     if d.teil then
       r.strich:ClearAllPoints()
@@ -354,22 +381,35 @@ local function logZeile(liste, q, zone)
     end
     if #t > 0 then d.unter = table.concat(t, "\n") end
     local karte = q.ort and ns.karteVon(q.ort)
-    if karte then d.klick = function() aufKarte(punktZiel("log" .. q.id, karte)) end end
+    if karte or q.dungeon then
+      d.klick = function()
+        local ok, k, punkte = pcall(ns.questZiele, q.id, karte)
+        if not (ok and k and #punkte > 0) then
+          -- Questie kennt kein Ziel: beim Dungeon den Eingang zeigen, sonst nur das Gebiet
+          local tor, x, y
+          if q.dungeon then tor, x, y = ns.eingang(q.dungeon) end
+          return aufKarte(punktZiel("log" .. q.id, tor or karte, x, y, tor and ns.gebietName(q.dungeon), q.name))
+        end
+        for _, p in ipairs(punkte) do p.unter = q.name end
+        aufKarte({ key = "log" .. q.id, karte = k, klein = true, punkte = punkte })
+      end
+    end
   end
   questZeile(liste, "log", q.id, d)
 end
 
 -- Eine Quest, die man annehmen kann
 local function neuZeile(liste, q, zone)
-  local d = { text = mitStufe(q.stufe, q.name, q.gruppe), farbe = farbeFuer(q.stufe), bild = BILD.neu }
+  local d = { text = mitStufe(q.stufe, q.name, q.gruppe), farbe = farbeFuer(q.stufe), bild = BILD.neu, tor = q.drin }
   -- Wie beim Abgeben: gleich darunter, bei wem oder wodurch man sie bekommt und wo das ist
   local anders = q.gebiet ~= zone and ns.gebietName(q.gebiet)
   local t = {}
   if q.geber then
     t[1] = (q.beute and L.beute or q.npc and L.anBei or L.anObjekt):format(q.geber)
     if anders then t[1] = t[1] .. ", " .. anders end
-    if q.wo then t[1] = t[1] .. ", " .. q.wo end
+    if q.drin then t[1] = t[1] .. ", " .. LILA .. L.imDungeon .. "|r" elseif q.wo then t[1] = t[1] .. ", " .. q.wo end
     if q.ding then t[1] = t[1] .. ": " .. q.ding end
+  elseif q.ding then t[1] = L.beuteStart .. ": " .. q.ding
   elseif anders then t[1] = anders end
   if q.ort and q.ort ~= q.gebiet and q.ort ~= zone then t[#t + 1] = L.dortErledigen:format(ns.gebietName(q.ort)) end
   if q.gruppe then t[#t + 1] = L.gruppe end
@@ -377,6 +417,7 @@ local function neuZeile(liste, q, zone)
   local karte = ns.karteVon(q.zone)
   if karte then d.klick = function() aufKarte(punktZiel("neu" .. q.id, karte, q.x, q.y, q.geber, q.name)) end end
   d.tip = function()
+    if q.drin then GameTooltip:AddLine(L.erstDrin, 0.85, 0.65, 1, true) end
     local auftrag = ns.auftrag(q.id)
     if auftrag then GameTooltip:AddLine(auftrag, 1, 1, 1, true) end
     if q.beute then GameTooltip:AddLine(L.beuteStart, 0.6, 0.6, 0.6, true) end
@@ -444,6 +485,50 @@ local function ansichtGebiet(liste, zone, fremd)
   end
 end
 
+-- Aktiviert: Quests für diesen Dungeon werden beim automatischen Annehmen nicht mehr hinterfragt
+function ns.dungeonAn(z) return db and db.dungeons[z] or false end
+
+-- Ein Dungeon: ganz oben der Knopf zum Aktivieren, dann der Eingang, die eigenen und die verfügbaren Quests
+local function ansichtDungeon(liste, zone)
+  local log, stand = ns.imLog(), ns.stand
+  local an = ns.dungeonAn(zone)
+  liste[1] = { text = an and L.aktiviert or L.aktivieren, farbe = an and { 0.6, 1, 0.6 } or GOLD, bild = an and BILD.haken or BILD.schluessel,
+    knopf = an and { 0.25, 0.75, 0.25 } or { 0.85, 0.65, 0.1 }, unter = not db.autoAn and L.aktivAuto or an and L.aktivAus or nil, unterFarbe = WEISS,
+    klick = function()
+      db.dungeons[zone] = not an or nil
+      if not an then ns.vergissNein(zone) end
+      GameTooltip:Hide()
+      zeigen()
+    end,
+    tip = function()
+      GameTooltip:SetText(an and L.aktiviert or L.aktivieren, 1, 0.82, 0)
+      GameTooltip:AddLine(L.aktivTip, 1, 1, 1, true)
+      if not db.autoAn then GameTooltip:AddLine(L.aktivAuto, 1, 0.5, 0.25, true) end
+      if an then GameTooltip:AddLine(L.aktivAus, 0.5, 0.7, 1) end
+    end }
+  zurueck(liste)
+  local g = stand and stand.dungeons[zone]
+  if g and g.tor then
+    local t = g.tor
+    liste[#liste + 1] = { text = L.eingang:format(ns.gebietName(t.gebiet) .. ", " .. t.wo), unter = g.von and stufen(g), farbe = WEISS,
+      klick = t.karte and function() aufKarte(punktZiel("tor" .. zone, t.karte, t.x, t.y, g.name)) end or nil,
+      tip = t.karte and function() GameTooltip:SetText(L.klickKarte, 1, 1, 1) end or nil }
+  end
+  local meine = {}
+  for _, fertig in ipairs({ false, true }) do
+    for _, q in ipairs(log) do if q.dungeon == zone and (q.fertig or false) == fertig then meine[#meine + 1] = q end end
+  end
+  for i, q in ipairs(meine) do
+    local n = #liste + 1
+    logZeile(liste, q, zone)
+    if i == 1 then liste[n].luft = true end
+  end
+  if not stand then liste[#liste + 1] = { text = L.rechnet, farbe = GRAU } return end
+  local neu = nochOffen(g and g.verfuegbar, logMenge(log))
+  if #neu > 0 then gruppe(liste, L.dungeonOffen, neu, neuZeile, zone, "dungeonQuests")
+  elseif abschnitt(liste, L.dungeonOffen, 0) then liste[#liste + 1] = { text = L.keineDungeonQuest, farbe = GRAU } end
+end
+
 local function ansichtKlasse(liste)
   local log = ns.imLog()
   local meine = {}
@@ -469,8 +554,9 @@ local function ansichtLog(liste)
   if #namen == 0 then liste[#liste + 1] = { text = L.nichts, farbe = GRAU } end
 end
 
-local function schalter(liste, text, an, klick)
-  liste[#liste + 1] = { text = text, zahl = an and "|cff73d973" .. L.an .. "|r" or L.aus, klick = klick }
+local function schalter(liste, text, an, klick, tip)
+  liste[#liste + 1] = { text = text, zahl = an and "|cff73d973" .. L.an .. "|r" or L.aus, klick = klick,
+    tip = tip and function() GameTooltip:SetText(text, 1, 0.82, 0) GameTooltip:AddLine(tip, 1, 1, 1, true) end or nil }
 end
 
 local function ansichtAuswahl(liste)
@@ -500,6 +586,8 @@ local function ansichtAuswahl(liste)
   liste[#liste + 1] = { text = L.einstellungen, farbe = GRAU, teil = true }
   schalter(liste, L.spielAus, not db.spielListe, function() db.spielListe = not db.spielListe or nil ns.spielListe() zeigen() end)
   schalter(liste, L.meldungen, not db.still, function() db.still = not db.still or nil zeigen() end)
+  schalter(liste, L.autoAn, db.autoAn, function() db.autoAn = not db.autoAn or nil zeigen() end, L.autoAnTip)
+  schalter(liste, L.autoAb, db.autoAb, function() db.autoAb = not db.autoAb or nil zeigen() end, L.autoAbTip)
 end
 
 ------------------------------------------------------------------------
@@ -515,7 +603,11 @@ end
 local function ansichtWohin(liste)
   local stand = ns.stand
   if not stand then liste[1] = { text = L.rechnet, farbe = GRAU } return end
-  for _, g in ipairs(ns.vorschlaege(stand, VORSCHLAEGE, db.aus)) do
+  local ds, orte = {}, ns.vorschlaege(stand, VORSCHLAEGE, db.aus)
+  for _, g in ipairs(stand.dungeonListe) do if not db.aus[g.id] then ds[#ds + 1] = g end end
+  -- Beide Teile lassen sich zuklappen, sonst lägen die Dungeons immer unter allen Gebieten
+  if #orte > 0 and #ds > 0 and not abschnitt(liste, L.gebiete, #orte, "gebiete") then orte = {} end
+  for _, g in ipairs(orte) do
     local t = { L.meiste:format(ort(g), stufen(g)) }
     local zusatz = {}
     if g.folge > 0 then zusatz[#zusatz + 1] = "+ " .. (g.folge == 1 and L.weiteres1 or L.weitereN:format(g.folge)) end
@@ -535,6 +627,24 @@ local function ansichtWohin(liste)
       end }
   end
   if #liste == 0 then liste[1] = { text = L.keinGebiet, farbe = GRAU } end
+  if #ds == 0 or not abschnitt(liste, L.dungeons, #ds, "dungeons") then return end
+  for _, g in ipairs(ds) do
+    local t = { stufen(g) }
+    if g.tor then t[1] = t[1] .. " · " .. L.eingang:format(ns.gebietName(g.tor.gebiet)) end
+    local zusatz = {}
+    if g.folge > 0 then zusatz[#zusatz + 1] = "+ " .. (g.folge == 1 and L.weiteres1 or L.weitereN:format(g.folge)) end
+    if #g.log > 0 then zusatz[#zusatz + 1] = L.imLog:format(#g.log) end
+    if g.fern then zusatz[#zusatz + 1] = L.fern end
+    if #zusatz > 0 then t[2] = table.concat(zusatz, " · ") end
+    liste[#liste + 1] = { text = g.name .. (ns.dungeonAn(g.id) and "  |cff73d973" .. L.aktivKurz .. "|r" or ""),
+      farbe = farbeFuer(math.floor((g.von + g.bis) / 2)), zahl = quests(g.n), unter = table.concat(t, "\n"), unterFarbe = WEISS, luft = true,
+      klick = function() zeigeZone(g.id) end, rechts = function() ausblenden(g) end,
+      tip = function()
+        GameTooltip:SetText(g.name, 1, 0.82, 0)
+        GameTooltip:AddLine(L.klickQuests, 0.5, 0.7, 1)
+        GameTooltip:AddLine(L.rechtsAusDungeon, 0.5, 0.7, 1)
+      end }
+  end
 end
 
 local function ansichtAb(liste, ab)
@@ -877,6 +987,7 @@ zeigen = function()
   elseif fach == "ab" then ansichtAb(liste, ab)
   elseif sicht == "klasse" then ansichtKlasse(liste)
   elseif sicht == "log" then ansichtLog(liste)
+  elseif ns.dungeon(sicht) then ansichtDungeon(liste, sicht)
   else ansichtGebiet(liste, gezeigt, sicht ~= nil) end
   zeichne(liste)
 end
@@ -975,6 +1086,7 @@ ev:SetScript("OnEvent", function(_, event)
     db.aus = db.aus or {}
     db.gemeldet = db.gemeldet or {}
     db.zuTeil = db.zuTeil or {}
+    db.dungeons = db.dungeons or {}
     db.fach, db.sicht = "quests", nil     -- jede Sitzung beginnt mit den Quests des eigenen Gebiets
     C_Timer.After(2, start)
     return
@@ -1013,6 +1125,261 @@ ev:SetScript("OnEvent", function(_, event)
       if melde then pruefen(stand) else zeigen() end
     end)
   end)
+end)
+
+------------------------------------------------------------------------
+-- Automatisch annehmen und abgeben (beides anfangs aus). Angenommen wird nur, was zu Stufe und Gebiet passt,
+-- bei allem anderen kommt eine Rückfrage. Shift beim Ansprechen: das ganze Gespräch bleibt Handarbeit.
+------------------------------------------------------------------------
+local auto = CreateFrame("Frame")
+local frage                       -- das Fenster mit Ja und Nein
+local dran, abgelehnt = {}, {}    -- in diesem Gespräch schon geöffnet; mit Nein beantwortet (bis Stufenaufstieg oder Neuladen)
+local pause, fensterAuf, gemeldetVoll = false, false, false
+
+-- Wer einen Dungeon aktiviert, will auch die Quests, die er vorher abgelehnt hat
+function ns.vergissNein(dungeon)
+  for id in pairs(abgelehnt) do if ns.dungeonVon(id) == dungeon then abgelehnt[id] = nil end end
+end
+
+local gespraech, shiftLos = 0, -10
+
+local function shift()
+  -- wer Shift beim Klick hält, hat es bis zur Antwort des Servers vielleicht schon losgelassen
+  return IsShiftKeyDown() or GetTime() - shiftLos < 0.5
+end
+
+-- Die Rückfrage sieht aus wie das Questfenster des Spiels: dessen Rahmen, Pergament, Schriften und Farben
+local F_BREIT = 338
+
+-- Das Pergament in zwei Hälften, oben und unten, damit die gerissenen Kanten bei jeder Höhe erhalten bleiben
+local function pergament(hoch)
+  local bg = QuestFrameDetailPanel and QuestFrameDetailPanel.Bg
+  local name = bg and bg.GetAtlas and bg:GetAtlas() or "QuestBG-Parchment"
+  local info = C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(name)
+  local datei = info and (info.file or info.filename)
+  frage.oben:SetShown(datei ~= nil)
+  frage.unten:SetShown(datei ~= nil)
+  frage.ersatz:SetShown(datei == nil)
+  if not datei then return end
+  local l, r, o, u = info.leftTexCoord, info.rightTexCoord, info.topTexCoord, info.bottomTexCoord
+  local teil = math.min(0.5, hoch / 2 / (info.height * (F_BREIT - 12) / info.width)) * (u - o)
+  frage.oben:SetTexture(datei)
+  frage.oben:SetTexCoord(l, r, o, o + teil)
+  frage.oben:SetHeight(hoch / 2)
+  frage.unten:SetTexture(datei)
+  frage.unten:SetTexCoord(l, r, u - teil, u)
+  frage.unten:SetHeight(hoch / 2)
+end
+
+local function neueFrage()
+  local ok, f = pcall(CreateFrame, "Frame", "WohinFrage", UIParent, "PortraitFrameTemplate")
+  local echt = ok and f and f.SetTitle ~= nil
+  if not echt then
+    f = CreateFrame("Frame", "WohinFrage", UIParent, "BackdropTemplate")
+    kasten(f, 0.97)
+  end
+  frage = f
+  f:SetPoint("TOP", 0, -150)
+  f:SetWidth(F_BREIT)
+  f:SetFrameStrata("DIALOG")
+  f:EnableMouse(true)
+  if echt then f:SetTitle(L.name) end
+  if f.CloseButton then f.CloseButton:SetScript("OnClick", function() f:Hide() end) end
+  f.bild = f.PortraitContainer and f.PortraitContainer.portrait or f.portrait
+  local p = CreateFrame("Frame", nil, f)
+  p:SetPoint("TOPLEFT", 6, -22)
+  p:SetPoint("BOTTOMRIGHT", -6, 30)
+  f.ersatz = p:CreateTexture(nil, "BACKGROUND")
+  f.ersatz:SetAllPoints()
+  f.ersatz:SetColorTexture(0.80, 0.69, 0.48)
+  f.oben = p:CreateTexture(nil, "BORDER")
+  f.oben:SetPoint("TOPLEFT")
+  f.oben:SetPoint("TOPRIGHT")
+  f.unten = p:CreateTexture(nil, "BORDER")
+  f.unten:SetPoint("BOTTOMLEFT")
+  f.unten:SetPoint("BOTTOMRIGHT")
+  local function schrift(art, sonst, x)
+    local t = p:CreateFontString(nil, "OVERLAY", _G[art] and art or sonst)
+    t:SetJustifyH("LEFT")
+    t:SetWidth(F_BREIT - 12 - x - 22)
+    t.x = x
+    return t
+  end
+  f.titel = schrift("QuestTitleFont", "GameFontNormalLarge", 60)     -- rechts neben dem Porträt
+  f.titel:SetPoint("TOPLEFT", 60, -14)
+  f.text = schrift("QuestFont", "GameFontHighlight", 18)
+  f.text:SetSpacing(2)
+  f.schluss = schrift("QuestTitleFont", "GameFontNormalLarge", 18)
+  f.schluss:SetPoint("TOPLEFT", f.text, "BOTTOMLEFT", 0, -10)
+  f.schluss:SetText(L.fTrotzdem)
+  local function knopf(text, ecke, x, tut)
+    local b = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+    b:SetSize(96, 22)
+    b:SetPoint(ecke, x, 6)
+    b:SetText(text)
+    b:SetScript("OnClick", function()
+      local q = f.quest
+      f:Hide()
+      if q and GetQuestID() == q then tut(q) end
+    end)
+    return b
+  end
+  f.ja = knopf(L.ja, "BOTTOMLEFT", 8, function() AcceptQuest() end)
+  f.nein = knopf(L.nein, "BOTTOMRIGHT", -8, function(q) abgelehnt[q] = true DeclineQuest() end)
+end
+
+local function fragen(id, gruende)
+  if not frage then neueFrage() end
+  local f = frage
+  f.quest = id
+  f.titel:SetText(GetTitleText() or "")
+  f.text:SetText(table.concat(gruende, "\n"))
+  -- Tinte wie im Questfenster, auch wenn dort dunkles Pergament eingestellt ist
+  local function tinte(t, vorbild, r, g, b)
+    if vorbild and vorbild.GetTextColor then r, g, b = vorbild:GetTextColor() end
+    t:SetTextColor(r, g, b)
+  end
+  tinte(f.titel, QuestInfoTitleHeader, 0, 0, 0)
+  tinte(f.schluss, QuestInfoTitleHeader, 0, 0, 0)
+  tinte(f.text, QuestInfoDescriptionText, 0.18, 0.12, 0.06)
+  if f.bild then
+    if UnitExists("questnpc") then SetPortraitTexture(f.bild, "questnpc")
+    else f.bild:SetTexture("Interface\\QuestFrame\\UI-QuestLog-BookIcon") end
+  end
+  -- Der Text beginnt unter dem Porträt, bei langem Titel unter diesem
+  local y = math.max(48, 14 + f.titel:GetStringHeight() + 10)
+  f.text:ClearAllPoints()
+  f.text:SetPoint("TOPLEFT", 18, -y)
+  local hoch = y + f.text:GetStringHeight() + 10 + f.schluss:GetStringHeight() + 20
+  f:SetHeight(hoch + 52)
+  pergament(hoch)
+  f:Show()
+end
+
+local function logVoll()
+  local n, platz = ns.logZahl()
+  if not platz or n < platz then return false end
+  if not gemeldetVoll then
+    gemeldetVoll = true
+    print(PREFIX .. L.logVoll)
+  end
+  return true
+end
+
+-- Aus der Liste eines Questgebers die nächste öffnen: erst abgeben, dann Passendes, zuletzt Fragliches
+local function naechste(aktive, neue)
+  local function oeffne(q)
+    dran[q.id] = true
+    q.los()
+  end
+  if db.autoAb then
+    for _, q in ipairs(aktive) do
+      if not dran[q.id] and (q.fertig or ns.istFertig(q.id)) and ns.darfAbgeben(q.id) then return oeffne(q) end
+    end
+  end
+  if not db.autoAn or #neue == 0 then return end
+  local spaeter
+  for _, q in ipairs(neue) do
+    local b = not dran[q.id] and not abgelehnt[q.id] and not q.wdh and ns.bedenken(q.id)
+    if b then
+      if logVoll() then return end
+      if #b == 0 then return oeffne(q) end
+      spaeter = spaeter or q
+    end
+  end
+  if spaeter then oeffne(spaeter) end
+end
+
+-- Beide Arten von Listen auf eine Form bringen: { id, fertig, wdh, los = öffnen }
+local function ausGossip()
+  local aktive, neue = {}, {}
+  for _, q in ipairs(C_GossipInfo.GetActiveQuests() or {}) do
+    aktive[#aktive + 1] = { id = q.questID, fertig = q.isComplete, los = function() C_GossipInfo.SelectActiveQuest(q.questID) end }
+  end
+  for _, q in ipairs(C_GossipInfo.GetAvailableQuests() or {}) do
+    neue[#neue + 1] = { id = q.questID, wdh = q.repeatable, los = function() C_GossipInfo.SelectAvailableQuest(q.questID) end }
+  end
+  return aktive, neue
+end
+
+local function ausListe()
+  local aktive, neue = {}, {}
+  for i = 1, GetNumActiveQuests() do
+    local _, fertig = GetActiveTitle(i)
+    local id = GetActiveQuestID and GetActiveQuestID(i)
+    if id and id > 0 then aktive[#aktive + 1] = { id = id, fertig = fertig, los = function() SelectActiveQuest(i) end } end
+  end
+  for i = 1, GetNumAvailableQuests() do
+    local _, _, wdh, _, id = GetAvailableQuestInfo(i)
+    if id and id > 0 then neue[#neue + 1] = { id = id, wdh = wdh, los = function() SelectAvailableQuest(i) end } end
+  end
+  return aktive, neue
+end
+
+local function npcAusgenommen(wer)
+  local guid = UnitGUID(wer)
+  if not guid then return false end
+  if issecretvalue and issecretvalue(guid) then return true end
+  local art, _, _, _, _, nr = strsplit("-", guid)
+  return art == "Creature" and ns.npcAusnahme(tonumber(nr))
+end
+
+local tun = {
+  GOSSIP_SHOW = function() naechste(ausGossip()) end,
+  QUEST_GREETING = function() naechste(ausListe()) end,
+  QUEST_DETAIL = function(id)
+    if not db.autoAn or abgelehnt[id] or QuestGetAutoAccept and QuestGetAutoAccept() then return end
+    local b = ns.bedenken(id)
+    if not b or logVoll() then return end
+    if #b == 0 then AcceptQuest() else fragen(id, b) end
+  end,
+  QUEST_PROGRESS = function(id)
+    -- Wer Geld verlangt, bekommt es nicht von selbst
+    if db.autoAb and IsQuestCompletable() and (GetQuestMoneyToGet and GetQuestMoneyToGet() or 0) == 0 and ns.darfAbgeben(id) then CompleteQuest() end
+  end,
+  QUEST_COMPLETE = function(id)
+    if not db.autoAb then return end
+    local wahl = GetNumQuestChoices()
+    if wahl > 1 then return end
+    local darf, verloren = ns.darfAbgeben(id)
+    if darf then GetQuestReward(1)
+    elseif verloren then print(PREFIX .. L.abSperrt:format(verloren)) end
+  end,
+}
+for e in pairs(tun) do auto:RegisterEvent(e) end
+auto:RegisterEvent("QUEST_FINISHED")
+auto:RegisterEvent("GOSSIP_CLOSED")
+auto:RegisterEvent("MODIFIER_STATE_CHANGED")
+auto:RegisterEvent("PLAYER_LEVEL_UP")
+
+auto:SetScript("OnEvent", function(_, event, taste, gedrueckt)
+  if event == "MODIFIER_STATE_CHANGED" then
+    if (taste == "LSHIFT" or taste == "RSHIFT") and gedrueckt == 0 then shiftLos = GetTime() end
+    return
+  end
+  if event == "PLAYER_LEVEL_UP" then wipe(abgelehnt) return end
+  if frage and not (event == "GOSSIP_CLOSED" and fensterAuf) then frage:Hide() end
+  if event == "QUEST_FINISHED" or event == "GOSSIP_CLOSED" then
+    -- Zwischen zwei Fenstern desselben Gesprächs ist kurz alles zu: erst danach gilt es als beendet
+    if event == "QUEST_FINISHED" then fensterAuf = false end
+    local nr = gespraech
+    C_Timer.After(1, function()
+      if nr ~= gespraech or fensterAuf then return end
+      wipe(dran)
+      pause, gemeldetVoll = false, false
+    end)
+    return
+  end
+  gespraech = gespraech + 1
+  fensterAuf = event ~= "GOSSIP_SHOW"
+  if not db or not (db.autoAn or db.autoAb) then return end
+  if shift() then pause = true end
+  if pause or not ns.bereit() then return end
+  local inListe = event == "GOSSIP_SHOW" or event == "QUEST_GREETING"
+  if npcAusgenommen(inListe and "npc" or "questnpc") then return end
+  local id = not inListe and GetQuestID()
+  if id == 0 then return end
+  tun[event](id)
 end)
 
 SLASH_WOHIN1 = "/wohin"
